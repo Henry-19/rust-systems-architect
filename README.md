@@ -32,8 +32,8 @@ rust-systems-architect/
 
 | Source Skill / Repository | Strengths Extracted | Limitations Identified | Mitigations Engineered |
 | :--- | :--- | :--- | :--- |
-| `jeffallan/claude-skills@rust-engineer` (7K+ installs) | Modular reference table, ownership-first workflow, strict clippy/fmt validation | Lacks polyglot FFI (PyO3/napi-rs) and release binary optimization profiles | Added Section 3.4 Polyglot Acceleration (`PyO3`/`napi-rs`/`WASM`) and production `Cargo.toml` LTO profiles |
-| `manutej/luxor-claude-marketplace@rust-systems-programming` (491 installs) | Comprehensive coverage of async concurrency, unsafe code invariants, and systems design | Monolithic 1,153-line `SKILL.md` causing massive context token bloat | Compressed core `SKILL.md` to <155 lines; extracted code recipes into `references/rust-performance-and-tokio-patterns.md` |
+| `jeffallan/claude-skills@rust-engineer` | Modular reference table, ownership-first workflow, strict clippy/fmt validation | Lacks polyglot FFI (PyO3/napi-rs) and release binary optimization profiles | Added Section 3.4 Polyglot Acceleration (`PyO3`/`napi-rs`/`WASM`) and production `Cargo.toml` LTO profiles |
+| `manutej/luxor-claude-marketplace@rust-systems-programming` | Comprehensive coverage of async concurrency, unsafe code invariants, and systems design | Monolithic 1,153-line `SKILL.md` causing massive context token bloat | Compressed core `SKILL.md` to <155 lines; extracted code recipes into `references/rust-performance-and-tokio-patterns.md` |
 | `omer-metin/skills-for-antigravity@rust-craftsman` | Contrarian anti-clone data-flow philosophy and sharp-edge diagnosis | Missing concrete async backpressure rules, error handling taxonomy, and tooling integration | Added bounded channel/Semaphore rules, `thiserror`/`anyhow` taxonomy, and Rust-Powered Agent Speed Mandate (`rg`, `fd`, `uv`, `typst`) |
 
 ---

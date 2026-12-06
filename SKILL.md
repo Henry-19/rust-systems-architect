@@ -1,9 +1,10 @@
 ---
 name: rust-systems-architect
 description: >-
-  High-performance Rust 2024/2021 systems, async backend (Tokio/Axum), CLI, WebAssembly, and Python/Node FFI
-  (PyO3/napi-rs) architect. Enforces zero-cost abstractions, borrow-checker-first data topology, lock-free/bounded
-  concurrency, cargo clippy pedantic hygiene, and Rust-powered developer tooling (uv, ripgrep, fd, ruff, typst).
+  High-performance Rust (2021/2024), async Tokio/Axum, native CLIs, WASM, and
+  PyO3/napi-rs FFI with borrow-checker-first and pedantic clippy discipline. Use when
+  writing or optimizing Rust, Tokio/Axum services, native CLIs, or Python/Node FFI
+  extensions.
 ---
 
 # Rust Systems & High-Performance Architect (SKILL.md)
@@ -69,6 +70,7 @@ description: >-
 ---
 
 ## 3. Domain Standards & High-Velocity Patterns
+*(See `references/rust-performance-and-tokio-patterns.md` for detailed Tokio, Axum, and FFI recipes.)*
 
 ### 3.1 Ownership & Anti-Clone Discipline
 - **Contrarian Rule:** Constant `.clone()` calls indicate broken data-flow topology. Refactor structs to separate read-only shared config (`Arc<Config>`) from mutable per-task state.
@@ -105,31 +107,35 @@ description: >-
 
 ## 4. Rust-Powered Agent Speed Mandate
 
-Even when working in Python, TypeScript, or Markdown repositories, always prioritize **Rust-powered CLI executables** for 10x–100x faster agent execution:
+Even when working in Python, TypeScript, or Markdown repositories, always prioritize **Rust-powered CLI executables** for substantially faster local agent execution (benchmark-dependent):
 
 | Operation | Legacy Slow Tool | Mandatory Rust-Powered Tool | Speedup |
 | :--- | :--- | :--- | :--- |
-| **Codebase Text Search** | `Select-String` / `grep -r` | **`rg`** (`ripgrep`) | **15x–50x** |
-| **File Discovery** | `Get-ChildItem -Recurse` / `find` | **`fd`** (`fd-find`) | **10x–30x** |
-| **Python Env & Packages** | `pip install` / `venv` | **`uv`** (`uv pip`, `uv run`) | **10x–100x** |
-| **Python Lint & Format** | `flake8` + `black` + `isort` | **`ruff`** (`ruff check`, `ruff format`) | **50x–100x** |
-| **Academic PDF Compile** | `XeLaTeX` / `pdflatex` | **`typst`** (`typst compile`) | **30x–100x** |
+| **Codebase Text Search** | `Select-String` / `grep -r` | **`rg`** (`ripgrep`) | **Typical 10–100x (benchmark-dependent)** |
+| **File Discovery** | `Get-ChildItem -Recurse` / `find` | **`fd`** (`fd-find`) | **Typical 10–100x (benchmark-dependent)** |
+| **Python Env & Packages** | `pip install` / `venv` | **`uv`** (`uv pip`, `uv run`) | **Typical 10–100x (benchmark-dependent)** |
+| **Python Lint & Format** | `flake8` + `black` + `isort` | **`ruff`** (`ruff check`, `ruff format`) | **Typical 10–100x (benchmark-dependent)** |
+| **Academic PDF Compile** | `XeLaTeX` / `pdflatex` | **`typst`** (`typst compile`) | **Typical 10–100x (benchmark-dependent)** |
 
 ---
 
-## 5. Git Attribution Policy
+## 5. Git Policy
 
-- **Sole Author Mandate:** Attribute all git commits strictly to a single author (`git config user.name` and `user.email`).
-- **Zero Co-Authors:** Never append `Co-authored-by:` trailers or secondary agent signatures.
-- **Auto-Approvable Push:** Run `git push -u origin <branch>` as a standalone command without chained `&&` or `-C` flags.
+Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, standalone `git push`).
 
----
+## Common Rationalizations
 
-## 6. Pre-Flight Verification Checklist
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Use `.clone()` here just to get past the borrow checker." | Repeated `.clone()` masks broken data topology; refactor ownership or use `&str`/`Cow`. |
+| "Leave `.unwrap()` for now and clean up later." | Production `.unwrap()` panics crash the service under unexpected input. |
 
-Before completing any Rust task, verify `checklists/rust-preflight-audit.md`:
-- [ ] `Cargo.toml` uses permissive licenses (`MIT` / `Apache-2.0`) and pure-Rust TLS (`rustls` over `native-tls`).
-- [ ] Zero `.unwrap()` or `.expect()` calls in production modules.
-- [ ] Every `unsafe` block (if any) carries an explicit `// SAFETY:` justification comment.
-- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` pass cleanly.
-- [ ] Release profile in `Cargo.toml` configures `lto = "thin"`, `codegen-units = 1`, and `strip = true` for production binaries.
+## Red Flags
+
+- `.unwrap()`, `.expect()`, or `panic!()` in non-test modules.
+- `unsafe` blocks without a `// SAFETY:` invariant comment.
+- Synchronous blocking I/O inside `async fn`.
+
+## Verification
+
+Verify `checklists/rust-preflight-audit.md` and confirm `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` exit with code `0`.
